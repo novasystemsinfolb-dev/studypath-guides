@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPath Guides</title>
+<meta name="claude:search" content="StudyPath Guides is an elegant, minimal tutoring website for online and in-person lessons. The home page is a slowly turning dial of every section over a sunflower spiral of dots that ripple away from the cursor; drag or scroll to turn it and click to open a page with a circular reveal. It includes a path finder that draws a personal study plan with milestones and cost, plus subjects, tutors, pricing and booking pages.">
+<meta name="description" content="Online and in-person tutoring that maps the path from stuck to confident.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="cursor" aria-hidden="true"><span></span></div>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="StudyPath Guides home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M20 20m0-3a3 3 0 1 1-3 3 6 6 0 0 1 6-6 9 9 0 0 1 9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="29" cy="23" r="2" fill="var(--acc)"/></svg>
+    <span>StudyPath <i>Guides</i></span>
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <a class="link" href="#subjects">Subjects</a>
+    <a class="link" href="#method">Path finder</a>
+    <a class="link" href="#pricing">Pricing</a>
+    <a class="cta mag" href="#book">Book a session</a>
+  </nav>
+</header>
+
+<main id="home" class="home">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="intro">
+    <h1 class="split">Find your path.<br><i>Master any subject.</i></h1>
+    <p>Online and in‑person tutoring for grades 4–12 and first‑year university. Every student gets a mapped path and a tutor who walks it with them.</p>
+    <form class="finder" id="finder">
+      <label><span>Grade</span><select id="q-grade"></select></label>
+      <label><span>Subject</span><select id="q-subj"></select></label>
+      <button class="cta mag" type="submit">Map my path</button>
+    </form>
+    <a class="textlink" href="#book">Or book a session directly</a>
+  </div>
+  <div class="dial-wrap" tabindex="0" aria-label="Section orbit. Use left and right arrow keys to turn, Enter to open.">
+    <nav class="items" aria-label="Site sections"></nav>
+    <div class="core">
+      <h2 class="core-t" aria-live="polite"></h2>
+      <p class="core-d"></p>
+      <a class="core-go" href="#subjects">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+  <p class="hint"><span class="kbd">Drag</span> or <span class="kbd">scroll</span> to spin the orbit</p>
+</main>
+
+<div class="pages" hidden>
+  <a class="back mag" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the dial</a>
+
+  <section class="page" id="pg-subjects" data-p="subjects" aria-labelledby="h-subjects">
+    <div class="phero band">
+      <div class="ptxt">
+        <h1 id="h-subjects" class="split">Every subject, one clear path.</h1>
+        <p class="lede">From fractions to first‑year calculus, each student gets a tutor who knows the course, the teacher's expectations and the test coming up.</p>
+        <a class="cta mag" href="#book">Book a subject session</a>
+      </div>
+      <div class="seal" aria-hidden="true"></div>
+    </div>
+    <div class="band"><div class="grid g3 subj"></div><p class="note">Course codes follow the Ontario curriculum.</p></div>
+  </section>
+
+  <section class="page" id="pg-online" data-p="online" aria-labelledby="h-online">
+    <div class="phero band">
+      <div class="ptxt">
+        <h1 id="h-online" class="split">Live online tutoring, wherever you study.</h1>
+        <p class="lede">One‑to‑one video lessons on a shared whiteboard. Every session is planned around the student's own homework, notes and test dates.</p>
+        <a class="cta mag" href="#book">Book an online session</a>
+      </div>
+      <div class="seal" aria-hidden="true"></div>
+    </div>
+    <div class="band">
+      <h2>How an online session runs</h2>
+      <ol class="steps">
+        <li><b>Before</b><span>Upload the worksheet or test outline. Your tutor reviews it and plans the hour.</span></li>
+        <li><b>During</b><span>Video call with a shared whiteboard. Problems are worked step by step, with the student holding the pen.</span></li>
+        <li><b>After</b><span>The whiteboard is saved as notes, with three practice questions to try before next time.</span></li>
+      </ol>
+    </div>
+    <div class="band alt">
+      <div class="grid g3">
+        <div class="card"><h3>Any device</h3><p>Laptop, Chromebook or tablet. A stylus helps for math but isn't needed.</p></div>
+        <div class="card"><h3>Flexible hours</h3><p>After‑school, evening and weekend slots, booked a week or a term ahead.</p></div>
+        <div class="card"><h3>Parents in the loop</h3><p>A short progress note after every session, so you always know what was covered.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-inperson" data-p="inperson" aria-labelledby="h-inperson">
+    <div class="phero band">
+      <div class="ptxt">
+        <h1 id="h-inperson" class="split">In‑person tutoring, at the kitchen table.</h1>
+        <p class="lede">Some students learn best with someone beside them. In Burlington, a tutor comes to your home, or meets you at a local library or study space.</p>
+        <a class="cta mag" href="#book">Book an in‑person session</a>
+      </div>
+      <div class="seal" aria-hidden="true"></div>
+    </div>
+    <div class="band">
+      <h2>Online or in person?</h2>
+      <div class="scroll"><table class="cmp">
+        <thead><tr><th></th><th>Online</th><th>In person</th></tr></thead>
+        <tbody>
+          <tr><td>Best for</td><td>Busy schedules, older students, test prep</td><td>Younger students, hands‑on learners, focus</td></tr>
+          <tr><td>Where</td><td>Anywhere in Ontario with Wi‑Fi</td><td>Burlington: your home, a library or a study space</td></tr>
+          <tr><td>Session length</td><td>45 or 60 minutes</td><td>60 or 90 minutes</td></tr>
+          <tr><td>Notes afterwards</td><td>Saved whiteboard and practice set</td><td>Photo of work and practice set</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="band alt">
+      <h2>Service area</h2>
+      <p class="wide">In‑person lessons are available in Burlington. Anywhere else, online lessons work just as well.</p>
+      <form class="city" id="city">
+        <label for="city-in">Do we come to you?</label>
+        <div class="city-row"><input id="city-in" placeholder="Type your city" autocomplete="address-level2"><button class="cta mag" type="submit">Check</button></div>
+        <p class="city-out" aria-live="polite"></p>
+      </form>
+      <ul class="tags" id="cities"></ul>
+    </div>
+  </section>
+
+  <section class="page" id="pg-book" data-p="book" aria-labelledby="h-book">
+    <div class="phero band">
+      <div class="ptxt">
+        <h1 id="h-book" class="split">Book a session.</h1>
+        <p class="lede">Tell us about the student and what's coming up. We'll match a tutor and confirm a time.</p>
+      </div>
+      <div class="seal" aria-hidden="true"></div>
+    </div>
+    <div class="band">
+      <form class="form" id="bookForm" novalidate>
+        <div class="row2">
+          <label>Your name<input id="f-name" name="name" required autocomplete="name"></label>
+          <label>Email<input id="f-email" name="email" type="email" required autocomplete="email"></label>
+        </div>
+        <div class="row2">
+          <label>Student's grade<select id="f-grade" name="grade"></select></label>
+          <label>Subject<select id="f-subject" name="subject"></select></label>
+        </div>
+        <fieldset class="seg"><legend>Format</legend>
+          <label><input type="radio" name="mode" value="Online" checked><span>Online</span></label>
+          <label><input type="radio" name="mode" value="In person"><span>In person</span></label>
+        </fieldset>
+        <fieldset class="slots"><legend>Pick a time</legend>
+          <div class="days scroll" id="days"></div>
+          <div class="times" id="times"></div>
+          <p class="note">Sample availability. Connect a real calendar before launch.</p>
+        </fieldset>
+        <label>What's coming up?<textarea id="f-msg" name="msg" rows="5" placeholder="e.g. Grade 11 functions test on the 18th, struggling with transformations"></textarea></label>
+        <p class="err" role="alert"></p>
+        <button class="cta mag big" type="submit">Request my session</button>
+      </form>
+      <div class="done" hidden>
+        <h2>Your request is ready.</h2>
+        <dl class="sum"></dl>
+        <p class="note">Demo form: it isn't connected to email or a booking system yet, so nothing was sent.</p>
+        <button class="ghost" type="button" id="again">Edit request</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-tutors" data-p="tutors" aria-labelledby="h-tutors">
+    <div class="phero band">
+      <div class="ptxt">
+        <h1 id="h-tutors" class="split">Tutors who've walked the path.</h1>
+        <p class="lede">Every tutor is matched by subject, grade and personality, so the student works with someone they actually want to learn from.</p>
+        <a class="cta mag" href="#book">Get matched</a>
+      </div>
+      <div class="seal" aria-hidden="true"></div>
+    </div>
+    <div class="band">
+      <div class="grid g4 tutors"></div>
+      <p class="note">Sample tutor profiles. Replace with your real team.</p>
+    </div>
+  </section>
+
+  <section class="page" id="pg-pricing" data-p="pricing" aria-labelledby="h-pricing">
+    <div class="phero band">
+      <div class="ptxt">
+        <h1 id="h-pricing" class="split">Simple pricing, no contracts.</h1>
+        <p class="lede">Pay per session, or save with a pack. Switch between online and in‑person whenever you like.</p>
+        <a class="ghost mag" href="#method">Estimate my plan</a>
+      </div>
+      <div class="seal" aria-hidden="true"></div>
+    </div>
+    <div class="band">
+      <div class="grid g3 price"></div>
+      <p class="note">Prices in CAD.</p>
+    </div>
+  </section>
+
+  <section class="page" id="pg-method" data-p="method" aria-labelledby="h-method">
+    <div class="phero band slim">
+      <div class="ptxt">
+        <h1 id="h-method" class="split">Map your path.</h1>
+        <p class="lede">Pick the grade, subject and goal. Watch the plan draw itself, week by week, with what it would cost.</p>
+      </div>
+    </div>
+    <div class="band pf">
+      <form class="pf-ctl" id="pf" onsubmit="return false">
+        <fieldset class="seg sm"><legend>Grade</legend><div id="pf-grade"></div></fieldset>
+        <fieldset class="seg sm"><legend>Subject</legend><div id="pf-subj"></div></fieldset>
+        <fieldset class="seg sm"><legend>Goal</legend><div id="pf-goal"></div></fieldset>
+        <label class="rng">Weeks until the goal <output id="pf-wk-o">8 weeks</output><input type="range" id="pf-wk" min="2" max="16" value="8"></label>
+        <fieldset class="seg sm"><legend>Sessions a week</legend><div id="pf-per"></div></fieldset>
+      </form>
+      <div class="pf-out">
+        <div class="fig" id="pf-fig"><svg id="pf-svg" aria-label="Study path chart"></svg></div>
+        <ol class="pf-miles"></ol>
+        <div class="pf-sum">
+          <div><span>Sessions</span><b id="pf-n"></b></div>
+          <div><span>Best plan</span><b id="pf-plan"></b></div>
+          <div><span>About</span><b id="pf-cost"></b></div>
+        </div>
+        <p class="pf-tutor" id="pf-tutor"></p>
+        <a class="cta mag" href="#book" id="pf-book">Book this path</a>
+        <p class="note">Estimates use the sample prices.</p>
+      </div>
+    </div>
+    <div class="band alt">
+      <h2>How every path works</h2>
+      <ol class="route"></ol>
+    </div>
+  </section>
+
+  <section class="page" id="pg-about" data-p="about" aria-labelledby="h-about">
+    <div class="phero band">
+      <div class="ptxt">
+        <h1 id="h-about" class="split">Why StudyPath exists.</h1>
+        <p class="lede">School moves fast. One missed idea in September becomes a failed test in November. StudyPath catches that gap early and builds the bridge back.</p>
+      </div>
+      <div class="seal" aria-hidden="true"></div>
+    </div>
+    <div class="band">
+      <div class="grid g3">
+        <div class="card"><h3>Patient</h3><p>No rushing. Students work at the pace that makes ideas stick, then build speed for tests.</p></div>
+        <div class="card"><h3>Specific</h3><p>Every session targets one gap on the student's path, not a generic lesson plan.</p></div>
+        <div class="card"><h3>Honest</h3><p>Clear progress notes for parents, including what still needs work.</p></div>
+      </div>
+      <p class="note">Sample copy. Replace with your own story.</p>
+    </div>
+  </section>
+
+  <section class="page" id="pg-contact" data-p="contact" aria-labelledby="h-contact">
+    <div class="phero band">
+      <div class="ptxt">
+        <h1 id="h-contact" class="split">Say hello.</h1>
+        <p class="lede">Questions about subjects, schedules or pricing? Reach out and a real person replies.</p>
+        <a class="cta mag" href="#book">Or book directly</a>
+      </div>
+      <div class="seal" aria-hidden="true"></div>
+    </div>
+    <div class="band">
+      <div class="grid g3">
+        <div class="card"><h3>Email</h3><p class="big-t"><a href="mailto:lucasbranscombe@gmail.com">lucasbranscombe@gmail.com</a></p></div>
+        <div class="card"><h3>Phone</h3><p class="big-t"><a href="tel:+12897077321">(289) 707‑7321</a></p></div>
+        <div class="card"><h3>Hours</h3><p class="big-t">Mon–Fri 3–9 pm<br>Sat 9 am–3 pm</p></div>
+      </div>
+      <p class="note">Sample hours. Replace with your own.</p>
+    </div>
+  </section>
+
+  <nav class="next band" aria-label="Keep exploring">
+    <h2>Keep exploring</h2>
+    <div class="chips"></div>
+  </nav>
+  <footer class="foot band">
+    <p class="brand static">StudyPath <i>Guides</i></p>
+    <p>Online and in‑person tutoring · Grades 4–12 and first‑year university</p>
+    <p>© <span id="yr"></span> StudyPath Guides</p>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
