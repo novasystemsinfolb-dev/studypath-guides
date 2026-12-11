@@ -20,19 +20,17 @@ const I = {
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 
 const P = [
-  {id:'subjects', name:'Subjects',   tip:'Math, sciences, English, French, coding and test prep.', c:'#7b6cf6'},
-  {id:'online',   name:'Online',     tip:'Live one‑to‑one video lessons on a shared whiteboard.', c:'#3fa7f5'},
-  {id:'inperson', name:'In person',  tip:'A tutor at your kitchen table in Burlington.', c:'#f27a6b'},
-  {id:'method',   name:'Path finder',tip:'Draw a week‑by‑week plan for your goal, with the cost.', c:'#2c3cf0'},
-  {id:'tutors',   name:'Tutors',     tip:'Meet the people who’ve walked the path before.', c:'#2fb38f'},
-  {id:'pricing',  name:'Pricing',    tip:'Pay per session or save with a pack. No contracts.', c:'#c45ad9'},
-  {id:'book',     name:'Book',       tip:'Tell us what’s coming up and get matched.', c:'#f5a524'},
-  {id:'about',    name:'About',      tip:'Why StudyPath exists and what we believe.', c:'#e8894a'},
-  {id:'contact',  name:'Contact',    tip:'Email, phone and hours. A real person replies.', c:'#4fb3c9'}
+  {id:'subjects', name:'Subjects',   tip:'Math, sciences, English, French, coding and test prep.'},
+  {id:'online',   name:'Online',     tip:'Live one‑to‑one video lessons on a shared whiteboard.'},
+  {id:'inperson', name:'In person',  tip:'A tutor at your kitchen table in Burlington.'},
+  {id:'method',   name:'Path finder',tip:'Draw a week‑by‑week plan for your goal, with the cost.'},
+  {id:'tutors',   name:'Tutors',     tip:'Meet the people who’ve walked the path before.'},
+  {id:'pricing',  name:'Pricing',    tip:'Pay per session or save with a pack. No contracts.'},
+  {id:'book',     name:'Book',       tip:'Tell us what’s coming up and get matched.'},
+  {id:'about',    name:'About',      tip:'Why StudyPath exists and what we believe.'},
+  {id:'contact',  name:'Contact',    tip:'Email, phone and hours. A real person replies.'}
 ];
 const byId = Object.fromEntries(P.map(p => [p.id, p]));
-const SCOL = ['#7b6cf6', '#2fb38f', '#f27a6b', '#3fa7f5', '#c45ad9', '#f5a524'];
-const orb = (c, size, inner = '') => `<span class="orb" style="--c:${c};width:${size}px;height:${size}px">${inner}</span>`;
 const GRADES = ['Grades 4–6','Grades 7–8','Grades 9–10','Grades 11–12','University'];
 const SUBJ = [
   {k:'math', n:'Math', d:'Grade 4–8 math through every Ontario secondary math course, unit by unit, matched to the course your student is taking.', t:['Grades 4–8 Math','MTH1W (Gr 9)','MPM2D / MFM2P (Gr 10)','MCR3U Functions','MCF3M','MHF4U Advanced Functions','MCV4U Calculus & Vectors','MDM4U Data Management','First‑year calculus']},
@@ -95,9 +93,9 @@ function splitText(el) {
 function reveal(el) { el.classList.remove('in', 'settled'); void el.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('in'); const n = el.querySelectorAll('.w').length; setTimeout(() => el.classList.add('settled'), 1150 + n * 45); })); }
 
 /* ---------- render content ---------- */
-$('.items').innerHTML = P.map(p => `<a class="item" href="#${p.id}" data-id="${p.id}" style="--c:${p.c}"><span class="d"></span><span class="l">${p.name}</span></a>`).join('');
-$('.subj').innerHTML = SUBJ.map((s, i) => `<article class="card"><span class="ico">${orb(SCOL[i], 64, svg(s.k))}</span><h3>${s.n}</h3><p>${s.d}</p><ul class="tags">${s.t.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
-$('.tutors').innerHTML = TUT.map((t, i) => `<article class="card"><span class="av orb" style="--c:${SCOL[i]}">${t.i}</span><h3>${t.n}</h3><p class="meta">${t.m}</p><p>${t.d}</p></article>`).join('');
+$('.items').innerHTML = P.map(p => `<a class="item" href="#${p.id}" data-id="${p.id}"><span class="d"></span><span class="l">${p.name}</span></a>`).join('') + '<span class="idx" aria-hidden="true"></span>';
+$('.subj').innerHTML = SUBJ.map(s => `<article class="card"><span class="ico">${svg(s.k)}</span><h3>${s.n}</h3><p>${s.d}</p><ul class="tags">${s.t.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
+$('.tutors').innerHTML = TUT.map(t => `<article class="card"><span class="av">${t.i}</span><h3>${t.n}</h3><p class="meta">${t.m}</p><p>${t.d}</p></article>`).join('');
 $('.price').innerHTML = PRICE.map(x => `<article class="card${x.hot ? ' hot' : ''}">${x.hot ? '<span class="flag">Most popular</span>' : ''}<h3>${x.n}</h3><p class="amt">${x.p} <small>${x.u}</small></p><ul>${x.f.map(f => `<li>${f}</li>`).join('')}</ul><a class="${x.hot ? 'cta' : 'ghost'} mag" href="#book">${x.b}</a></article>`).join('');
 $('.route').innerHTML = ROUTE.map(r => `<li><h3>${r[0]}</h3><p>${r[1]}</p></li>`).join('');
 $('#f-subject').innerHTML = SUBJ.map(s => `<option>${s.n}</option>`).join('');
@@ -105,33 +103,41 @@ $('#f-grade').innerHTML = GRADES.map((g, i) => `<option${i === 2 ? ' selected' :
 $$('.page').forEach(pg => {
   const seal = $('.seal', pg); if (!seal) return;
   const id = pg.dataset.p, name = byId[id].name, pid = 'sp-' + id;
+  const ticks = Array.from({length: 72}, (_, k) => { const a = k / 72 * Math.PI * 2, r1 = k % 6 ? 192 : 184; return `<line x1="${200 + Math.cos(a) * r1}" y1="${200 + Math.sin(a) * r1}" x2="${200 + Math.cos(a) * 198}" y2="${200 + Math.sin(a) * 198}"/>`; }).join('');
   seal.innerHTML = `<svg viewBox="0 0 400 400"><defs><path id="${pid}" d="M200,200 m-160,0 a160,160 0 1,1 320,0 a160,160 0 1,1 -320,0"/></defs>` +
     `<g class="spin"><text><textPath href="#${pid}" textLength="1000" lengthAdjust="spacing">StudyPath Guides · ${name} · StudyPath Guides · ${name} ·</textPath></text></g>` +
-    `<circle cx="200" cy="18" r="6" fill="${byId[id].c}"/></svg>`;
+    `<circle cx="200" cy="200" r="198" fill="none" stroke="var(--line)"/>` +
+    `<g stroke="var(--ink)" stroke-width=".8">${ticks}</g><circle cx="200" cy="2" r="5" fill="var(--acc)"/></svg>`;
 });
 $('#yr').textContent = new Date().getFullYear();
 $$('.split').forEach(splitText);
 
-/* ---------- orbit wheel (3D, tilted) ---------- */
-const home = $('#home'), wrap = $('.dial-wrap');
-const coreT = $('.core-t'), coreD = $('.core-d'), coreGo = $('.core-go');
-const items = $$('.item').map((el, i) => ({el, i, id: el.dataset.id, w: {x: 0, y: 0, z: 0}}));
+/* ---------- dial ---------- */
+const home = $('#home'), wrap = $('.dial-wrap'), ring = $('.ring'), ticks = $('.ticks');
+const coreT = $('.core-t'), coreD = $('.core-d'), coreGo = $('.core-go'), idx = $('.idx');
+const items = $$('.item').map((el, i) => ({el, i, id: el.dataset.id, right: null}));
 const N = items.length, STEP = Math.PI * 2 / N;
-const OW = {Z: 4.44, tilt: .4, lift: .22, PR: .074, SR: .3};
-const D = {size: 600, R: 240, ppw: 250, cx: 0, cy: 0};
+const D = {size: 600, R: 240, cx: 0, cy: 0};
 let rot = 0, vel = 0, mode = reduce ? 'hold' : 'auto', target = 0, holdUntil = 0, over = 0, active = -1, running = true;
 
 function layoutDial() {
   const W = innerWidth, H = innerHeight, mob = W < 600;
-  const size = W >= 1000 ? Math.min(H - 130, W * .6 - 40, 780) : Math.min(W - 32, mob ? 460 : 640);
+  const size = W >= 1000 ? Math.min(H - 150, W * .6 - 40, 760) : Math.min(W - 32, mob ? 460 : 640);
   D.size = Math.max(280, size);
-  D.ppw = D.size * .42; D.R = D.ppw;
+  D.R = D.size / 2 - (mob ? 14 : 120);
   wrap.style.setProperty('--D', D.size + 'px');
-  $('.core').style.width = Math.min(D.size * .72, 440) + 'px';
-  $('.core').style.top = (D.size / 2 + D.size * (mob ? .33 : .37)) + 'px';
+  $('.core').style.width = Math.min(D.R * 1.5, 420) + 'px';
+  $('.core').style.top = (D.size / 2 + D.R * .5) + 'px';
+  const c = D.size / 2;
+  const tk = Array.from({length: 120}, (_, k) => { const a = k / 120 * Math.PI * 2, r1 = D.R - (k % 10 ? 7 : 16); return `<line x1="${c + Math.cos(a) * r1}" y1="${c + Math.sin(a) * r1}" x2="${c + Math.cos(a) * D.R}" y2="${c + Math.sin(a) * D.R}"/>`; }).join('');
+  ticks.setAttribute('viewBox', `0 0 ${D.size} ${D.size}`);
+  ticks.innerHTML = `<circle cx="${c}" cy="${c}" r="${D.R}" fill="none" stroke="var(--ink)" stroke-width=".9"/>` +
+    `<circle cx="${c}" cy="${c}" r="${D.R * .7}" fill="none" stroke="var(--line)"/>` +
+    `<g stroke="var(--ink)" stroke-width=".8" opacity=".55">${tk}</g>`;
+  idx.style.cssText = `position:absolute;left:${c}px;top:${c - D.R - 30}px;width:1px;height:20px;background:var(--acc)`;
   measure();
 }
-function measure() { const r = wrap.getBoundingClientRect(); D.cx = r.left + r.width / 2; D.cy = r.top + r.height / 2 - OW.lift * D.ppw; }
+function measure() { const r = wrap.getBoundingClientRect(); D.cx = r.left + r.width / 2; D.cy = r.top + r.height / 2; }
 
 function setActive(k) {
   if (k === active) return;
@@ -146,42 +152,34 @@ function setActive(k) {
 }
 const nearest = (r) => Math.round(r / STEP) * STEP;
 
-/* world position of a point on the tilted orbit, then perspective onto the wheel box */
-function orbitAt(theta, rad) {
-  const x = Math.cos(theta) * rad, z0 = Math.sin(theta) * rad, sT = Math.sin(OW.tilt), cT = Math.cos(OW.tilt);
-  return {x, y: -z0 * sT + OW.lift, z: z0 * cT};
-}
-function toScreen(w) { const k = OW.Z / (OW.Z - w.z), c = D.size / 2; return {x: c + w.x * D.ppw * k, y: c - w.y * D.ppw * k, k}; }
 function placeItems() {
-  const e = ease(intro), c = D.size / 2, sunPx = OW.SR * D.ppw * 1.05, sunY = c - OW.lift * D.ppw, mob = D.size < 480;
+  const c = D.size / 2;
+  ring.style.transform = `rotate(${rot}rad)`;
   for (const it of items) {
-    const th = it.i * STEP + rot + Math.PI / 2 + (1 - e) * Math.PI * 1.6;
-    it.w = orbitAt(th, e);
-    const sc = toScreen(it.w), pr = OW.PR * D.ppw * sc.k * (it.i === active ? 1.18 : 1);
-    const front = it.w.z / Math.cos(OW.tilt);
-    const hidden = it.w.z < 0 && Math.hypot(sc.x - c, sc.y - sunY) < sunPx + pr * .5;
-    it.el.style.transform = `translate(${sc.x}px,${sc.y}px)`;
-    it.el.style.setProperty('--pr', pr + 'px');
-    it.el.style.zIndex = Math.round(200 + front * 100);
-    it.el.style.opacity = hidden ? 0 : (mob && front < .15 && it.i !== active ? 0 : front < 0 ? .22 + .3 * (front + 1) : .55 + .45 * front) * Math.min(1, intro * 2);
-    it.el.style.pointerEvents = hidden ? 'none' : '';
+    const a = it.i * STEP + rot - Math.PI / 2;
+    const x = c + Math.cos(a) * D.R, y = c + Math.sin(a) * D.R;
+    const right = Math.cos(a) >= -0.02;
+    if (right !== it.right) { it.right = right; it.el.classList.toggle('r', !right); }
+    it.el.style.transform = `translate(${x}px,${y}px) translate(${right ? '-14px' : 'calc(-100% + 14px)'},-50%)`;
   }
   setActive(((Math.round(-rot / STEP) % N) + N) % N);
 }
 
 /* drag, wheel, keys */
 let drag = null, dragged = false;
+const angleAt = (e) => Math.atan2(e.clientY - D.cy, e.clientX - D.cx);
 wrap.addEventListener('pointerdown', (e) => {
   measure();
-  drag = {lx: e.clientX, r: rot, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, hist: []};
+  drag = {a: angleAt(e), r: rot, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, hist: []};
   dragged = false;
 });
 addEventListener('pointermove', (e) => {
   if (!drag) return;
   if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) { drag.moved = true; mode = 'drag'; wrap.classList.add('drag'); try { wrap.setPointerCapture(e.pointerId); } catch (_) {} }
   if (!drag.moved) return;
-  const d = -(e.clientX - drag.lx) / D.ppw;
-  drag.lx = e.clientX; rot += d;
+  let d = angleAt(e) - drag.a;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  drag.a += d; rot += d;
   const now = performance.now();
   drag.hist.push([now, d]); while (drag.hist.length && now - drag.hist[0][0] > 90) drag.hist.shift();
 });
@@ -249,83 +247,63 @@ function drawSky(now) {
 const tilt = {x: 0, y: 0, sx: 0, sy: 0};
 addEventListener('pointermove', (e) => { tilt.x = e.clientX / innerWidth * 2 - 1; tilt.y = e.clientY / innerHeight * 2 - 1; });
 const HAS3D = typeof THREE !== 'undefined' && (() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (_) { return false; } })();
-const glossy = (hex, extra) => new THREE.MeshPhysicalMaterial(Object.assign({color: new THREE.Color(hex).convertSRGBToLinear(), roughness: .22, metalness: .05, clearcoat: 1, clearcoatRoughness: .12}, extra || {}));
-function lights(scene) {
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x6a6e88, .55));
-  const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(-3, 5, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x9aa6ff, .6); rim.position.set(4, -2, -4); scene.add(rim);
+function armillary() {
+  const mat = (c, r, m, e) => new THREE.MeshStandardMaterial({color: c, roughness: r, metalness: m, emissive: e || 0x000000});
+  const porcelain = mat(0x9ea2b0, .32, .6), ink = mat(0x18181d, .35, .55), blue = mat(0x2c3cf0, .28, .25, 0x0a1070);
+  const ring = (r, t, m) => new THREE.Mesh(new THREE.TorusGeometry(r, t, 20, 200), m);
+  const group = new THREE.Group();
+  const eq = ring(1, .016, ink); eq.rotation.x = Math.PI / 2; group.add(eq);
+  const mer = ring(1, .013, porcelain); group.add(mer);
+  const mer2 = ring(1, .013, porcelain); mer2.rotation.y = Math.PI / 2; group.add(mer2);
+  const tickGeo = new THREE.BoxGeometry(.008, .06, .008), ticks = new THREE.InstancedMesh(tickGeo, ink, 72), dm = new THREE.Object3D();
+  for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; dm.position.set(Math.cos(a) * 1.06, 0, Math.sin(a) * 1.06); dm.scale.set(1, i % 6 ? 1 : 2.2, 1); dm.rotation.set(0, -a, 0); dm.updateMatrix(); ticks.setMatrixAt(i, dm.matrix); }
+  group.add(ticks);
+  const eclTilt = new THREE.Group(); eclTilt.rotation.x = Math.PI / 2 - .41; group.add(eclTilt);
+  const ecl = new THREE.Group(); eclTilt.add(ecl);
+  ecl.add(ring(1.12, .022, blue));
+  const bead = new THREE.SphereGeometry(.05, 24, 16);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, b = new THREE.Mesh(bead, i === 0 ? blue : porcelain); b.position.set(Math.cos(a) * 1.12, Math.sin(a) * 1.12, 0); ecl.add(b); }
+  const g1 = new THREE.Group(), g2 = new THREE.Group(), g3 = new THREE.Group();
+  g1.add(ring(.84, .011, porcelain)); g1.add(g2);
+  const r2 = ring(.68, .011, ink); r2.rotation.y = Math.PI / 2; g2.add(r2); g2.add(g3);
+  const r3 = ring(.52, .012, blue); r3.rotation.x = Math.PI / 2; g3.add(r3);
+  g3.add(new THREE.Mesh(new THREE.SphereGeometry(.14, 48, 32), mat(0x2c3cf0, .18, .3, 0x101890)));
+  group.add(g1);
+  return {group, g1, g2, g3, ecl};
 }
-function softRing(inner, outer, color, opacity) {
-  const m = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 160), new THREE.MeshBasicMaterial({color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false}));
-  return m;
-}
-function makeHome() {
+function makeView() {
   const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
-  r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputEncoding = THREE.sRGBEncoding; r.domElement.className = 'gl';
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 60);
-  cam.position.set(0, 0, OW.Z); cam.lookAt(0, 0, 0); lights(scene);
-  /* soft orbit tracks, no hard lines */
-  const tracks = new THREE.Group(); tracks.position.y = OW.lift; tracks.rotation.x = OW.tilt - Math.PI / 2;
-  tracks.add(softRing(.9, 1.1, 0xdfe1f0, .55)); tracks.add(softRing(1.22, 1.26, 0xdfe1f0, .45)); tracks.add(softRing(.56, .6, 0xdfe1f0, .5));
-  scene.add(tracks);
-  /* the ball in the centre: glossy ultramarine with a satin band and two moons */
-  const sun = new THREE.Group(); sun.position.y = OW.lift; scene.add(sun);
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(OW.SR, 64, 48), glossy('#2c3cf0', {roughness: .14})); sun.add(ball);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(OW.SR * 1.42, .012, 16, 160), glossy('#c9cce0', {metalness: .6, roughness: .3}));
-  band.rotation.x = Math.PI / 2 - .5; band.rotation.y = .3; sun.add(band);
-  const moonA = new THREE.Mesh(new THREE.SphereGeometry(.045, 32, 24), glossy('#ffffff')), moonB = new THREE.Mesh(new THREE.SphereGeometry(.03, 32, 24), glossy('#f5a524'));
-  sun.add(moonA); sun.add(moonB);
-  /* nine section planets */
-  const planets = items.map(it => { const m = new THREE.Mesh(new THREE.SphereGeometry(OW.PR, 48, 32), glossy(byId[it.id].c)); scene.add(m); return m; });
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(OW.PR * 1.9, .008, 12, 96), glossy('#ffffff', {transparent: true, opacity: .9}));
-  scene.add(halo);
-  return {r, scene, cam, sun, ball, band, moonA, moonB, planets, halo, tracks};
+  r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  r.outputEncoding = THREE.sRGBEncoding;
+  r.domElement.className = 'gl';
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 60);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8ea0, 1.1));
+  const key = new THREE.DirectionalLight(0xffffff, .95); key.position.set(-3, 4, 5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x8f9bff, .55); rim.position.set(4, -3, -4); scene.add(rim);
+  const m = armillary(); scene.add(m.group);
+  return {r, scene, cam, m, fill: .8};
 }
-function makePage() {
-  const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
-  r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputEncoding = THREE.sRGBEncoding; r.domElement.className = 'gl';
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 60);
-  cam.position.set(0, 0, 8.2); cam.lookAt(0, 0, 0); lights(scene);
-  const g = new THREE.Group(); scene.add(g);
-  const mat = glossy('#7b6cf6'); const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), mat); g.add(ball);
-  const ringMat = new THREE.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: .55, roughness: .3, side: THREE.DoubleSide, clearcoat: 1});
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.35, 1.85, 160), ringMat); ring.rotation.x = Math.PI / 2 - .35; ring.rotation.y = -.25; g.add(ring);
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(.17, 48, 32), glossy('#ffffff')); g.add(moon);
-  const sat = new THREE.Mesh(new THREE.SphereGeometry(.09, 32, 24), glossy('#2c3cf0')); g.add(sat);
-  return {r, scene, cam, g, ball, mat, ring, ringMat, moon, sat};
+function sizeView(v, el, fill, liftPx) {
+  const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+  v.r.setSize(w, h, false); v.cam.aspect = w / h;
+  const half = Math.min(w, h) / 2, hw = 1.18 * (h / 2) / (fill * half);
+  v.lift = (liftPx || 0) * hw / (h / 2);
+  v.cam.position.set(0, 0, hw / Math.tan(14 * Math.PI / 180)); v.cam.lookAt(0, 0, 0); v.cam.updateProjectionMatrix();
 }
-function sizeView(v, el) { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; v.r.setSize(w, h, false); v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); }
-function poseHome(v, now) {
-  const k = reduce ? 0 : 1, e = ease(intro);
-  v.sun.scale.setScalar(.4 + .6 * e);
-  v.ball.rotation.y = now * .0004 * k;
-  v.band.rotation.z = now * .0003 * k;
-  const a = now * .0011 * k, b = -now * .0016 * k;
-  v.moonA.position.set(Math.cos(a) * OW.SR * 1.75, Math.sin(a) * .08, Math.sin(a) * OW.SR * 1.75);
-  v.moonB.position.set(Math.cos(b) * OW.SR * 1.3, Math.cos(b) * OW.SR * .9, Math.sin(b) * OW.SR * 1.1);
-  items.forEach((it, i) => {
-    const m = v.planets[i]; m.position.set(it.w.x, it.w.y, it.w.z);
-    const s = (it.i === active ? 1.18 : 1) * (.3 + .7 * e); m.scale.setScalar(s); m.rotation.y = now * .001 * k + i;
-  });
-  const act = items[active] && v.planets[active];
-  if (act) { v.halo.position.copy(act.position); v.halo.rotation.x = OW.tilt - Math.PI / 2 + .25; v.halo.rotation.z = now * .001; v.halo.visible = intro > .9; }
+function pose(v, now, yaw, grow) {
+  const m = v.m, k = reduce ? 0 : 1;
+  m.group.rotation.set(.38 + tilt.sy * .35, yaw + tilt.sx * .45, -.12);
+  m.g1.rotation.x = now * .00035 * k; m.g2.rotation.y = now * .0005 * k; m.g3.rotation.z = now * .0007 * k;
+  m.ecl.rotation.z = now * .00012 * k;
+  const s = .55 + .45 * grow; m.group.scale.set(s, s, s); m.group.position.y = v.lift || 0;
   v.r.render(v.scene, v.cam);
 }
-function posePage(v, now) {
-  const k = reduce ? 0 : 1;
-  v.g.rotation.set(.12 + tilt.sy * .3, tilt.sx * .4, -.1);
-  v.ball.rotation.y = now * .00035 * k;
-  const a = now * .0007 * k, b = -now * .0011 * k + 2;
-  v.moon.position.set(Math.cos(a) * 2.25, Math.sin(a) * .55, Math.sin(a) * 2.25);
-  v.sat.position.set(Math.cos(b) * 1.55, Math.cos(b) * 1.1, Math.sin(b) * 1.3);
-  v.r.render(v.scene, v.cam);
-}
-const home3d = HAS3D ? makeHome() : null, page3d = HAS3D ? makePage() : null;
+const home3d = HAS3D ? makeView() : null, page3d = HAS3D ? makeView() : null;
 if (home3d) { wrap.prepend(home3d.r.domElement); }
 function size3d() {
-  if (home3d) sizeView(home3d, wrap);
+  if (home3d) sizeView(home3d, wrap, D.R * .5 / (D.size / 2), D.R * .3);
   const holder = page3d && page3d.r.domElement.parentElement;
-  if (holder) sizeView(page3d, holder);
+  if (holder) sizeView(page3d, holder, .62);
 }
 
 /* ---------- loop ---------- */
@@ -335,18 +313,18 @@ function frame(now) {
   if (running) {
     if (intro < 1) intro = Math.min(1, (now - t0) / 2400);
     slow += ((over ? .15 : 1) - slow) * Math.min(1, dt * 3);
-    if (mode === 'auto') rot -= dt * (Math.PI * 2 / 40) * slow;
+    if (mode === 'auto') rot -= dt * (Math.PI * 2 / 90) * slow;
     else if (mode === 'free') { rot += vel * dt; vel *= Math.exp(-dt * 3.2); if (Math.abs(vel) < .3) { mode = 'snap'; target = nearest(rot); } }
     else if (mode === 'snap') { rot += (target - rot) * Math.min(1, dt * 7); if (Math.abs(target - rot) < .0008) { rot = target; mode = 'hold'; holdUntil = now + 4500; } }
     else if (mode === 'hold' && !reduce && now > holdUntil && !over) mode = 'auto';
     tilt.sx += (tilt.x - tilt.sx) * Math.min(1, dt * 4); tilt.sy += (tilt.y - tilt.sy) * Math.min(1, dt * 4);
     placeItems();
     if (!reduce) wrap.style.transform = `perspective(1400px) rotateX(${-tilt.sy * 6}deg) rotateY(${tilt.sx * 7}deg)`;
-    if (home3d) poseHome(home3d, now);
+    if (home3d) pose(home3d, now, -rot, ease(intro));
     drawSky(now);
   } else if (page3d && page3d.r.domElement.isConnected) {
     tilt.sx += (tilt.x - tilt.sx) * Math.min(1, dt * 4); tilt.sy += (tilt.y - tilt.sy) * Math.min(1, dt * 4);
-    posePage(page3d, now);
+    pose(page3d, now, now * .00025, 1);
     const seal = page3d.r.domElement.parentElement;
     if (seal && !reduce) seal.style.transform = `perspective(1200px) rotateX(${-tilt.sy * 8}deg) rotateY(${tilt.sx * 10}deg)`;
   }
@@ -438,17 +416,17 @@ function drawPath(anim) {
   const cc = plan.goal.c, X = (u) => L + (R - L) * u, Y = (v) => B - (B - T) * v;
   const d = `M${X(0)},${Y(cc[0] * .4)} C${X(.3)},${Y(cc[1] * .3)} ${X(.45)},${Y(cc[2] * .9)} ${X(.62)},${Y(cc[3] * .75)} S${X(.85)},${Y(.95)} ${X(1)},${Y(1)}`;
   const tk = Array.from({length: plan.w + 1}, (_, i) => i).filter(i => !narrow || i % 2 === 0 || i === plan.w)
-    .map(i => (i === 0 || i === plan.w || (!narrow && i % 2 === 0) ? `<text x="${X(i / plan.w)}" y="${B + 26}" text-anchor="middle">${i === 0 ? 'Today' : 'Wk ' + i}</text>` : '')).join('');
-  psvg.innerHTML = `<defs><radialGradient id="pfb" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#8d97ff"/><stop offset=".7" stop-color="#2c3cf0"/><stop offset="1" stop-color="#141c8a"/></radialGradient><linearGradient id="pfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2c3cf0" stop-opacity=".14"/><stop offset="1" stop-color="#2c3cf0" stop-opacity="0"/></linearGradient></defs>` +
-    `<rect x="${L}" y="${B - 3}" width="${R - L}" height="6" rx="3" fill="#ececf3"/>${tk}` +
+    .map(i => `<line x1="${X(i / plan.w)}" x2="${X(i / plan.w)}" y1="${B + 4}" y2="${B + 10}" stroke="var(--ink)" opacity=".4"/>` + (i === 0 || i === plan.w || (!narrow && i % 2 === 0) ? `<text x="${X(i / plan.w)}" y="${B + 26}" text-anchor="middle">${i === 0 ? 'Today' : 'Wk ' + i}</text>` : '')).join('');
+  psvg.innerHTML = `<defs><linearGradient id="pfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2c3cf0" stop-opacity=".14"/><stop offset="1" stop-color="#2c3cf0" stop-opacity="0"/></linearGradient></defs>` +
+    `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--line)"/>${tk}` +
     `<path class="area" d="${d} L${X(1)},${B} L${X(0)},${B}Z" fill="url(#pfg)"/>` +
-    `<path class="ln" d="${d}" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/>` +
+    `<path class="ln" d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>` +
     `<text class="big" x="${X(1)}" y="${T - 12}" text-anchor="end">${plan.goal.n}</text><g class="ms"></g>`;
   const ln = $('.ln', psvg), len = ln.getTotalLength();
   const atX = (x) => { let lo = 0, hi = len; for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2; if (ln.getPointAtLength(m).x < x) lo = m; else hi = m; } return ln.getPointAtLength(lo); };
   $('.ms', psvg).innerHTML = plan.miles.map((m, i) => {
     const p = atX(X(m.wk / plan.w));
-    return `<g style="opacity:0;animation:fadeup .5s var(--ease) ${anim && !reduce ? .5 + i * .22 : 0}s forwards"><circle cx="${p.x}" cy="${p.y + 4}" r="12" fill="rgba(20,24,80,.12)"/><circle cx="${p.x}" cy="${p.y}" r="12" fill="url(#pfb)"/></g>`;
+    return `<g style="opacity:0;animation:fadeup .5s var(--ease) ${anim && !reduce ? .5 + i * .22 : 0}s forwards"><circle cx="${p.x}" cy="${p.y}" r="11" fill="var(--bg)" stroke="var(--acc)" stroke-width="1.5"/><circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--acc)"/></g>`;
   }).join('');
   if (anim && !reduce) {
     ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len;
@@ -524,7 +502,7 @@ document.addEventListener('click', (e) => {
 });
 function show(id) {
   $$('.page').forEach(pg => pg.classList.toggle('show', pg.dataset.p === id));
-  $('.next .chips').innerHTML = P.filter(x => x.id !== id).map(x => `<a class="mag" href="#${x.id}">${orb(x.c, 34)}${x.name}</a>`).join('');
+  $('.next .chips').innerHTML = P.filter(x => x.id !== id).map(x => `<a class="mag" href="#${x.id}">${x.name}</a>`).join('');
   pages.scrollTop = 0;
   document.documentElement.classList.remove('at-home');
   document.title = byId[id].name + ' · StudyPath Guides';
@@ -532,7 +510,7 @@ function show(id) {
   $$('.split', pg).forEach(reveal);
   if (id === 'method') calc();
   const sealEl = pg && $('.seal', pg);
-  if (page3d) { if (sealEl) { page3d.mat.color.set(byId[id].c).convertSRGBToLinear(); page3d.ringMat.color.set(byId[id].c).convertSRGBToLinear().lerp(new THREE.Color('#ffffff'), .6); sealEl.prepend(page3d.r.domElement); requestAnimationFrame(() => sizeView(page3d, sealEl)); } else page3d.r.domElement.remove(); }
+  if (page3d) { if (sealEl) { sealEl.prepend(page3d.r.domElement); requestAnimationFrame(() => sizeView(page3d, sealEl, .62)); } else page3d.r.domElement.remove(); }
 }
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
