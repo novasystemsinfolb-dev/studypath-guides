@@ -309,12 +309,13 @@ function makeView() {
 function attachModel(v, src) {
   const M = {
     sky: new THREE.MeshPhysicalMaterial({color: 0x34a2ea, roughness: .1, metalness: .05, clearcoat: 1, clearcoatRoughness: .05, emissive: 0x1b7fd0, emissiveIntensity: .4, envMapIntensity: .7}),
-    glass: new THREE.MeshPhysicalMaterial({color: 0xa4dafa, roughness: .05, metalness: 0, transparent: true, opacity: .38, clearcoat: 1, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide}),
-    white: new THREE.MeshPhysicalMaterial({color: 0xf2faff, roughness: .22, metalness: .1, clearcoat: .9, envMapIntensity: .8}),
+    glass: new THREE.MeshPhysicalMaterial({color: 0xa9dcf8, roughness: .04, metalness: 0, transparent: true, opacity: .42, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.5, depthWrite: false, side: THREE.DoubleSide}),
+    frost: new THREE.MeshPhysicalMaterial({color: 0xf6fcff, roughness: .35, metalness: 0, transparent: true, opacity: .8, clearcoat: .6, envMapIntensity: .9}),
+    white: new THREE.MeshPhysicalMaterial({color: 0xffffff, roughness: .15, metalness: .1, clearcoat: 1, envMapIntensity: 1}),
     deep: new THREE.MeshPhysicalMaterial({color: 0x1a78c2, roughness: .25, metalness: .1, clearcoat: .6, envMapIntensity: .6})
   };
   const m = src.clone(true);
-  m.traverse(o => { if (o.isMesh) o.material = /^(orbit|inner)/.test(o.name) ? M.deep : (M[o.material.name] || M.white); });
+  m.traverse(o => { if (o.isMesh) o.material = M[o.material.name] || M.white; });
   v.spin.add(m); v.ready = true;
 }
 let dialModel = null; const views = [];
