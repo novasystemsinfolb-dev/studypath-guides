@@ -23,18 +23,19 @@ const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}
 
 const P = [
   {id:'subjects', name:'Subjects',   tip:'Math, sciences, English, French, coding and test prep.'},
+  {id:'predict',  name:'Mark planner',tip:'Predict your next mark from your study time, then see what it takes to hit your target.'},
+  {id:'method',   name:'Path finder',tip:'Draw a week‑by‑week plan for your goal, with the cost.'},
+  {id:'tutors',   name:'Tutors',     tip:'Meet the people who’ve walked the path before.'},
   {id:'online',   name:'Online',     tip:'Live one‑to‑one video lessons on a shared whiteboard.'},
   {id:'inperson', name:'In person',  tip:'A tutor at your kitchen table in Burlington.'},
-  {id:'method',   name:'Path finder',tip:'Draw a week‑by‑week plan for your goal, with the cost.'},
-  {id:'predict',  name:'Mark planner',tip:'Predict your next mark from your study time, then see what it takes to hit your target.'},
-  {id:'tutors',   name:'Tutors',     tip:'Meet the people who’ve walked the path before.'},
   {id:'pricing',  name:'Pricing',    tip:'Pay per session or save with a pack. No contracts.'},
   {id:'book',     name:'Book',       tip:'Tell us what’s coming up and get matched.'},
   {id:'about',    name:'About',      tip:'Why StudyPath exists and what we believe.'},
   {id:'info',     name:'More info',  tip:'Social links, free study guides and quick answers.'},
   {id:'contact',  name:'Contact',    tip:'Email, phone and hours. A real person replies.'}
 ];
-const byId = Object.fromEntries(P.map(p => [p.id, p]));
+const byId = Object.fromEntries(P.map((p, i) => [p.id, Object.assign(p, {i})]));
+const pad = (n) => String(n).padStart(2, '0');
 const GRADES = ['Grades 4–6','Grades 7–8','Grades 9–10','Grades 11–12','University'];
 const SUBJ = [
   {k:'math', n:'Math', d:'Grade 4–8 math through every Ontario secondary math course, unit by unit, matched to the course your student is taking.', t:['Grades 4–8 Math','MTH1W (Gr 9)','MPM2D / MFM2P (Gr 10)','MCR3U Functions','MCF3M','MHF4U Advanced Functions','MCV4U Calculus & Vectors','MDM4U Data Management','First‑year calculus']},
@@ -220,11 +221,11 @@ wrap.addEventListener('pointerleave', () => { over = 0; });
 
 /* ---------- hollow dot field (phyllotaxis) with mouse ripples ---------- */
 const sky = $('#sky'), ctx = sky.getContext('2d');
-const DOTS = 6200, GA = Math.PI * (3 - Math.sqrt(5));
+const DOTS = 2400, GA = Math.PI * (3 - Math.sqrt(5));
 const mouse = {x: -999, y: -999, sx: -999, sy: -999, lx: -999, ly: -999};
 const ripples = [];
 let t0 = performance.now(), intro = reduce ? 1 : 0, introRight = 0;
-const ALPHA = [.1, .07, .16, .1, .5, .3];
+const ALPHA = [.07, .05, .12, .08, .42, .26];
 function sizeSky() {
   const dpr = Math.min(2, devicePixelRatio || 1);
   sky.width = innerWidth * dpr; sky.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -250,7 +251,7 @@ function drawSky(now) {
     if (k <= 0) continue;
     let x = cx + x1 * k + tilt.sx * (3 + 20 * f), y = cy + y1 * k + tilt.sy * (3 + 20 * f);
     if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
-    let s = (.75 + 1.35 * Math.sqrt(f)) * k, hot = 0;
+    let s = (.6 + 1.5 * Math.sqrt(f)) * k, hot = 0;
     const dx = x - mouse.sx, dy = y - mouse.sy, d2 = dx * dx + dy * dy;
     if (d2 < R2 * R2) {
       const d = Math.sqrt(d2) || 1; hot = (1 - d / R2) ** 2;
@@ -267,13 +268,11 @@ function drawSky(now) {
     const bi = (face ? 0 : x < introRight ? 1 : 2) * 2 + (f > .55 ? 0 : 1);
     paths[bi].moveTo(x + s, y); paths[bi].arc(x, y, s, 0, 6.2832);
   }
-  ctx.lineWidth = .9;
-  paths.forEach((pa, i) => { ctx.strokeStyle = `rgba(24,120,190,${ALPHA[i]})`; ctx.stroke(pa); });
+  paths.forEach((pa, i) => { ctx.fillStyle = `rgba(22,70,120,${ALPHA[i]})`; ctx.fill(pa); });
   for (let i = 0; i < hots.length; i += 4) {
     const x = hots[i], y = hots[i + 1], s = hots[i + 2], h = Math.min(1, hots[i + 3]);
     ctx.beginPath(); ctx.arc(x, y, s, 0, 6.2832);
-    ctx.fillStyle = `rgba(143,211,244,${h * .45})`; ctx.fill();
-    ctx.lineWidth = 1 + h * .8; ctx.strokeStyle = `rgba(29,155,230,${Math.min(.95, .35 + h * .7)})`; ctx.stroke();
+    ctx.fillStyle = `rgba(58,143,216,${Math.min(.95, .3 + h * .75)})`; ctx.fill();
   }
 }
 
@@ -295,7 +294,7 @@ function skyEnv(r) {
 }
 function makeView() {
   const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
-  r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  r.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   r.outputEncoding = THREE.sRGBEncoding;
   r.domElement.className = 'gl';
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 60);
@@ -308,14 +307,14 @@ function makeView() {
 }
 function attachModel(v, src) {
   const M = {
-    sky: new THREE.MeshPhysicalMaterial({color: 0x34a2ea, roughness: .1, metalness: .05, clearcoat: 1, clearcoatRoughness: .05, emissive: 0x1b7fd0, emissiveIntensity: .4, envMapIntensity: .7}),
-    glass: new THREE.MeshPhysicalMaterial({color: 0xa9dcf8, roughness: .04, metalness: 0, transparent: true, opacity: .42, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.5, depthWrite: false, side: THREE.DoubleSide}),
-    frost: new THREE.MeshPhysicalMaterial({color: 0xf6fcff, roughness: .35, metalness: 0, transparent: true, opacity: .8, clearcoat: .6, envMapIntensity: .9}),
-    white: new THREE.MeshPhysicalMaterial({color: 0xffffff, roughness: .15, metalness: .1, clearcoat: 1, envMapIntensity: 1}),
-    deep: new THREE.MeshPhysicalMaterial({color: 0x1a78c2, roughness: .25, metalness: .1, clearcoat: .6, envMapIntensity: .6})
+    sky: new THREE.MeshPhysicalMaterial({color: 0x74b0e8, roughness: .15, metalness: .1, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .8}),
+    white: new THREE.MeshPhysicalMaterial({color: 0xffffff, roughness: .18, metalness: .05, clearcoat: 1, envMapIntensity: 1}),
+    deep: new THREE.MeshPhysicalMaterial({color: 0x1f548f, roughness: .22, metalness: .2, clearcoat: .8, envMapIntensity: .8})
   };
-  const m = src.clone(true);
-  m.traverse(o => { if (o.isMesh) o.material = M[o.material.name] || M.white; });
+  const m = src.clone(true), gl = [];
+  m.traverse(o => { if (o.isMesh) o.material = M[o.material.name] || M.white; if (/^gim/.test(o.name)) gl.push(o); });
+  const hold = new THREE.Group(); hold.rotation.x = Math.PI / 2; hold.position.y = .3; hold.scale.setScalar(.86); v.outer.add(hold);
+  v.gims = gl.map((o, i) => { const w = new THREE.Group(); hold.add(w); w.add(o); return {w, sp: [.00045, -.0007, .001][i % 3]}; });
   v.spin.add(m); v.ready = true;
 }
 let dialModel = null; const views = [];
@@ -329,6 +328,7 @@ function pose(v, now, spinAngle, grow, lean) {
   if (!v.ready) return;
   v.outer.rotation.set(lean + tilt.sy * .22, tilt.sx * .3, 0);
   v.spin.rotation.y = spinAngle;
+  if (v.gims) v.gims.forEach(g => { g.w.rotation.y = reduce ? 0 : now * g.sp; });
   const s = .6 + .4 * grow; v.outer.scale.set(s, s, s);
   v.r.render(v.scene, v.cam);
 }
@@ -454,7 +454,7 @@ function drawPath(anim) {
   const d = `M${X(0)},${Y(cc[0] * .4)} C${X(.3)},${Y(cc[1] * .3)} ${X(.45)},${Y(cc[2] * .9)} ${X(.62)},${Y(cc[3] * .75)} S${X(.85)},${Y(.95)} ${X(1)},${Y(1)}`;
   const tk = Array.from({length: plan.w + 1}, (_, i) => i).filter(i => !narrow || i % 2 === 0 || i === plan.w)
     .map(i => `<line x1="${X(i / plan.w)}" x2="${X(i / plan.w)}" y1="${B + 4}" y2="${B + 10}" stroke="var(--ink)" opacity=".4"/>` + (i === 0 || i === plan.w || (!narrow && i % 2 === 0) ? `<text x="${X(i / plan.w)}" y="${B + 26}" text-anchor="middle">${i === 0 ? 'Today' : 'Wk ' + i}</text>` : '')).join('');
-  psvg.innerHTML = `<defs><linearGradient id="pfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1d9be6" stop-opacity=".14"/><stop offset="1" stop-color="#1d9be6" stop-opacity="0"/></linearGradient></defs>` +
+  psvg.innerHTML = `<defs><linearGradient id="pfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a8fd8" stop-opacity=".14"/><stop offset="1" stop-color="#3a8fd8" stop-opacity="0"/></linearGradient></defs>` +
     `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--line)"/>${tk}` +
     `<path class="area" d="${d} L${X(1)},${B} L${X(0)},${B}Z" fill="url(#pfg)"/>` +
     `<path class="ln" d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>` +
@@ -540,6 +540,7 @@ const UNITS = {
 const TAU = {'Math': 46, 'Sciences': 48, 'English': 56, 'French': 50, 'Coding': 42, 'Test prep': 40};
 const prEl = (id) => $('#' + id);
 prEl('pr-subj').innerHTML = SUBJ.map(x => `<option>${x.n}</option>`).join('');
+prEl('pr-grade').innerHTML = GRADES.map((g, i) => `<option${i === 2 ? ' selected' : ''}>${g}</option>`).join('');
 function prUnits() { prEl('pr-unit').innerHTML = UNITS[prEl('pr-subj').value].map((u, i) => `<option value="${i}">${u}</option>`).join(''); }
 prUnits();
 const MAINT = 3, CEIL = 97;
@@ -550,11 +551,10 @@ const markAt = (cur, hrs, wks, tau) => {
 let prAnim = true;
 function prCalc(anim) {
   const subj = prEl('pr-subj').value, ui = +prEl('pr-unit').value || 0;
-  const cur = +prEl('pr-cur').value, hrs = +prEl('pr-hrs').value, wk = +prEl('pr-wk').value, tg = +prEl('pr-tg').value;
+  const num = (id, lo, hi, d) => { let v = parseFloat(prEl(id).value); if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); };
+  const cur = num('pr-cur', 0, 100, 70), hrs = num('pr-hrs', 0, 40, 3), wk = Math.round(num('pr-wk', 1, 30, 8)), tg = num('pr-tg', 1, 100, 85);
   const tau = TAU[subj] * (1 + ((ui * 7) % 5 - 2) * .05);
-  prEl('pr-cur-o').textContent = cur + '%'; prEl('pr-hrs-o').textContent = hrs + ' hrs / week'; prEl('pr-wk-o').textContent = wk + ' weeks'; prEl('pr-tg-o').textContent = tg + '%';
-  [['pr-cur', 30, 95], ['pr-hrs', 0, 15], ['pr-wk', 2, 20], ['pr-tg', 50, 100]].forEach(([id, lo, hi]) => prEl(id).style.setProperty('--p', ((+prEl(id).value - lo) / (hi - lo) * 100) + '%'));
-  const sc = [{h: hrs, c: '#8aa6bb'}, {h: hrs + 2, c: '#5cc0f3'}, {h: hrs + 3.5, c: '#1d8fe0'}];
+  const sc = [{h: hrs, c: '#93a9bd'}, {h: hrs + 2, c: '#6fb0e8'}, {h: hrs + 3.5, c: '#1f5f9e'}];
   const end = sc.map(x => Math.round(Math.max(0, Math.min(100, markAt(cur, x.h, wk, tau)))));
   prEl('pr-a').textContent = end[0] + '%'; prEl('pr-b').textContent = end[1] + '%'; prEl('pr-c').textContent = end[2] + '%';
   let tip;
@@ -574,7 +574,7 @@ function prCalc(anim) {
   const lo = Math.max(0, Math.floor((Math.min(...all) - 6) / 10) * 10), hi = 100;
   const X = (w) => L + (Rr - L) * w / wk, Y = (m) => B - (B - T) * (m - lo) / (hi - lo);
   let grid = '';
-  for (let m = lo; m <= hi; m += 10) grid += `<line x1="${L}" x2="${Rr}" y1="${Y(m)}" y2="${Y(m)}" stroke="rgba(29,155,230,.15)"/><text x="${L - 8}" y="${Y(m) + 4}" text-anchor="end">${m}%</text>`;
+  for (let m = lo; m <= hi; m += 10) grid += `<line x1="${L}" x2="${Rr}" y1="${Y(m)}" y2="${Y(m)}" stroke="rgba(13,31,51,.08)"/><text x="${L - 8}" y="${Y(m) + 4}" text-anchor="end">${m}%</text>`;
   const step = Math.max(1, Math.round(wk / 8));
   for (let w = 0; w <= wk; w += step) grid += `<text x="${X(w)}" y="${H - 10}" text-anchor="middle">${w === 0 ? 'Now' : 'Wk ' + w}</text>`;
   const lines = sc.map((x, i) => {
@@ -582,12 +582,13 @@ function prCalc(anim) {
     return `<path class="pl" d="${pts}" fill="none" stroke="${x.c}" stroke-width="${i === 2 ? 4 : 3}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(wk)}" cy="${Y(end[i])}" r="${i === 2 ? 7 : 5}" fill="#fff" stroke="${x.c}" stroke-width="2.5"/>`;
   }).join('');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = grid + `<line x1="${L}" x2="${Rr}" y1="${Y(tg)}" y2="${Y(tg)}" stroke="#0f2e4a" stroke-width="1.5" stroke-dasharray="5 6"/><text x="${Rr}" y="${Y(tg) - 8}" text-anchor="end" style="fill:#0f2e4a">Target ${tg}%</text>` + lines;
+  svg.innerHTML = grid + `<line x1="${L}" x2="${Rr}" y1="${Y(tg)}" y2="${Y(tg)}" stroke="#0d1f33" stroke-width="1.5" stroke-dasharray="5 6"/><text x="${Rr}" y="${Y(tg) - 8}" text-anchor="end" style="fill:#0d1f33">Target ${tg}%</text>` + lines;
   if (anim && !reduce) $$('.pl', svg).forEach((pa, i) => { const len = pa.getTotalLength(); pa.style.strokeDasharray = len; pa.style.strokeDashoffset = len; requestAnimationFrame(() => requestAnimationFrame(() => { pa.style.transition = `stroke-dashoffset 1.2s var(--ease) ${i * .12}s`; pa.style.strokeDashoffset = 0; })); });
 }
 prEl('pr-subj').addEventListener('change', () => { prUnits(); prCalc(true); });
 $('#pr').addEventListener('input', (e) => { if (e.target.id !== 'pr-subj') prCalc(false); });
-$('#pr-book').addEventListener('click', () => { const si = SUBJ.findIndex(x => x.n === prEl('pr-subj').value); if (si >= 0) $('#f-subject').selectedIndex = si; $('#f-msg').value = `Mark planner: ${prEl('pr-subj').value}, ${prEl('pr-unit').selectedOptions[0].text}. Now ${prEl('pr-cur').value}%, studying ${prEl('pr-hrs').value} hrs/week, target ${prEl('pr-tg').value}% in ${prEl('pr-wk').value} weeks.`; });
+$('#pr').addEventListener('change', () => prCalc(false));
+$('#pr-book').addEventListener('click', () => { const si = SUBJ.findIndex(x => x.n === prEl('pr-subj').value); if (si >= 0) $('#f-subject').selectedIndex = si; $('#f-grade').selectedIndex = prEl('pr-grade').selectedIndex; $('#f-msg').value = `Mark planner: ${prEl('pr-subj').value}, ${prEl('pr-unit').selectedOptions[0].text}. Now ${prEl('pr-cur').value}%, studying ${prEl('pr-hrs').value} hrs/week, target ${prEl('pr-tg').value}% in ${prEl('pr-wk').value} weeks.`; });
 new ResizeObserver(() => { if (current === 'predict') prCalc(false); }).observe(prEl('pr-svg'));
 
 /* ---------- in-person pricing calculator ---------- */
@@ -627,13 +628,25 @@ document.addEventListener('click', (e) => {
   if (a.classList.contains('item')) { const r = $('.d', a).getBoundingClientRect(); origin = {x: r.left + r.width / 2, y: r.top + r.height / 2}; }
   else origin = {x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2};
 });
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+let prevIdx = 0;
+function drawTrail(id) {
+  const i = byId[id].i, n = P.length, pv = P[(i - 1 + n) % n], nx = P[(i + 1) % n];
+  $('#trail').innerHTML = `<a class="tr-a" href="#${pv.id}" aria-label="Previous stop: ${pv.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>` +
+    `<span class="tr-t"><b>${pad(i + 1)}<i>/${pad(n)}</i></b>${byId[id].name}</span>` +
+    `<span class="tr-dots">${P.map((x, k) => `<a class="tr-d${k === i ? ' on' : k < i ? ' past' : ''}" href="#${x.id}" aria-label="${x.name}" title="${x.name}"></a>`).join('')}</span>` +
+    `<a class="tr-a" href="#${nx.id}" aria-label="Next stop: ${nx.name}">${ARROW}</a>`;
+  $('#next').innerHTML = `<div class="nx-in"><p class="eyebrow"><span class="ey-n">Next stop</span><span class="ey-l"></span>${pad(nx.i + 1)} of ${pad(n)}</p><a class="nx mag" href="#${nx.id}"><span class="nx-t">${nx.name}</span><span class="nx-d">${nx.tip}</span><span class="nx-go">${ARROW}</span></a>` +
+    `<div class="chips">${P.filter(x => x.id !== id && x.id !== nx.id).map(x => `<a class="mag" href="#${x.id}">${x.name}</a>`).join('')}</div></div>`;
+}
 function show(id) {
   $$('.page').forEach(pg => pg.classList.toggle('show', pg.dataset.p === id));
-  $('.next .chips').innerHTML = P.filter(x => x.id !== id).map(x => `<a class="mag" href="#${x.id}">${x.name}</a>`).join('');
+  drawTrail(id);
   pages.scrollTop = 0;
   document.documentElement.classList.remove('at-home');
   document.title = byId[id].name + ' · StudyPath Guides';
   const pg = $('#pg-' + id);
+  if (!$('.eyebrow', pg)) { const e = document.createElement('p'); e.className = 'eyebrow'; e.innerHTML = `<span class="ey-n">Stop ${pad(byId[id].i + 1)}</span><span class="ey-l"></span>${byId[id].name}`; $('.ptxt', pg).prepend(e); }
   $$('.split', pg).forEach(reveal);
   if (id === 'method') calc();
   if (id === 'predict') requestAnimationFrame(() => prCalc(true));
@@ -645,10 +658,10 @@ function route() {
   clearTimeout(revealT);
   if (byId[id]) {
     if (id === current) return;
-    const wasOpen = !!current; current = id;
+    const wasOpen = !!current, dir = byId[id].i >= prevIdx ? 1 : -1; current = id; prevIdx = byId[id].i;
     show(id);
     if (reduce) { pages.hidden = false; running = false; origin = null; return; }
-    if (wasOpen) { pages.animate([{opacity: 0, transform: 'translateY(12px)'}, {opacity: 1, transform: 'none'}], {duration: 500, easing: 'cubic-bezier(.22,1,.36,1)'}); origin = null; return; }
+    if (wasOpen) { pages.animate([{opacity: 0, transform: `translateX(${dir * 56}px)`}, {opacity: 1, transform: 'none'}], {duration: 650, easing: 'cubic-bezier(.22,1,.36,1)'}); origin = null; return; }
     const o = origin || {x: innerWidth / 2, y: innerHeight / 2}; origin = null;
     pages.classList.remove('reveal');
     pages.style.clipPath = `circle(0px at ${o.x}px ${o.y}px)`;
